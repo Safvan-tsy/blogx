@@ -26,11 +26,13 @@ const Tiptap: React.FC<{
   });
   useEffect(() => {
     if (!editor) return;
-    const value = content;
-    if (value) {
-      editor.commands.setContent(value);
+    if (content) {
+      editor.commands.setContent(content);
     }
-  }, [editor, content]);
+    // Only set content when editor initializes, not on every content change.
+    // Content updates from user input are handled by onUpdate callback.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor]);
 
   return (
     <div className="editor ">
