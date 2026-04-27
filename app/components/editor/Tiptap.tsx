@@ -14,6 +14,7 @@ const Tiptap: React.FC<{
   };
   const editor = useEditor({
     extensions: [StarterKit, Underline],
+    content,
     editorProps: {
       attributes: {
         class:
@@ -26,10 +27,9 @@ const Tiptap: React.FC<{
   });
   useEffect(() => {
     if (!editor) return;
-    const value = content;
-    if (value) {
-      editor.commands.setContent(value);
-    }
+    if (editor.getHTML() === content) return;
+
+    editor.commands.setContent(content || '', false);
   }, [editor, content]);
 
   return (
