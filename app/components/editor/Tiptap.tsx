@@ -1,12 +1,12 @@
 'use client';
-import { useEffect } from 'react';
+import { type Dispatch, useEffect } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import Toolbar from './Toolbar';
 
 const Tiptap: React.FC<{
-  onChange: (newContent: string) => void;
+  onChange: Dispatch<string>;
   content: string;
 }> = ({ onChange, content }) => {
   const handleChange = (newContent: string) => {
@@ -26,10 +26,9 @@ const Tiptap: React.FC<{
   });
   useEffect(() => {
     if (!editor) return;
-    const value = content;
-    if (value) {
-      editor.commands.setContent(value);
-    }
+    if (editor.getHTML() === content) return;
+
+    editor.commands.setContent(content || '', false);
   }, [editor, content]);
 
   return (
