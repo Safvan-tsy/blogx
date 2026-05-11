@@ -1,17 +1,12 @@
 import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
+import { getAdminUser } from '@/lib/admin-auth';
 import { db } from '@/lib/db';
 
 export async function POST(req: Request) {
   try {
-    const token = req.headers.get('Authorization');
-    if (!token)
-      return NextResponse.json(
-        {
-          message: 'Invalid User',
-        },
-        { status: 403 },
-      );
+    const auth = await getAdminUser();
+    if (auth.response) return auth.response;
 
     const body = await req.json();
     const post = await db.post.create({
@@ -37,22 +32,9 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const token = req.headers.get('Authorization');
-    if (!token)
-      return NextResponse.json(
-        {
-          message: 'Invalid User',
-        },
-        { status: 403 },
-      );
-    const user = await db.user.findUnique({ where: { username: token } });
-    if (!user)
-      return NextResponse.json(
-        {
-          message: 'No user found with that token',
-        },
-        { status: 404 },
-      );
+    const auth = await getAdminUser();
+    if (auth.response) return auth.response;
+
     const body = await req.json();
     const id = Number(body.id);
     const updatedPost = await db.post.update({
@@ -79,6 +61,9 @@ export async function PUT(req: Request) {
 }
 export async function GET(req: Request) {
   try {
+    const auth = await getAdminUser();
+    if (auth.response) return auth.response;
+
     const url = new URL(req.url);
     const page = Number(url.searchParams.get('page'));
     const limit = Number(url.searchParams.get('limit'));
@@ -132,22 +117,9 @@ export async function GET(req: Request) {
 }
 export async function DELETE(req: Request) {
   try {
-    const token = req.headers.get('Authorization');
-    if (!token)
-      return NextResponse.json(
-        {
-          message: 'Invalid User',
-        },
-        { status: 403 },
-      );
-    const user = await db.user.findUnique({ where: { username: token } });
-    if (!user)
-      return NextResponse.json(
-        {
-          message: 'No user found with that token',
-        },
-        { status: 404 },
-      );
+    const auth = await getAdminUser();
+    if (auth.response) return auth.response;
+
     const body = await req.json();
     const ids = body.ids;
     await db.post.deleteMany({
